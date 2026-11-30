@@ -58,6 +58,21 @@ input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px
 .row2{display:flex;gap:8px;margin-top:10px}
 .row2 .big{margin:0;flex:1}
 .row2 button:not(.big){padding:14px;margin:0}
+.hero{background:linear-gradient(135deg,#1f6f5c,#2f8f76);color:#fff;border-radius:18px;padding:18px;margin:10px 0 6px;box-shadow:0 6px 18px rgba(31,111,92,.25)}
+.hero h1{font-size:22px;margin:0 0 4px}
+.hero p{margin:2px 0;opacity:.92;font-size:14px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-size:12px;margin-top:8px}
+.sec{display:flex;align-items:center;gap:10px;margin:22px 4px 8px}
+.sec i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.sec b{font-size:15px;letter-spacing:.02em}
+.sec small{color:var(--mut);font-size:12px;margin-left:auto}
+.ex{box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ex .num{width:28px;height:28px;border-radius:8px;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;margin-right:8px}
+.ex .title{display:flex;align-items:center;font-size:16px;line-height:1.25}
+.yt{display:inline-flex;align-items:center;gap:6px;color:#c4302b;text-decoration:none;font-size:14px;font-weight:600;margin:6px 0 2px}
+.yt span{display:inline-flex;width:22px;height:16px;background:#c4302b;border-radius:4px;color:#fff;align-items:center;justify-content:center;font-size:9px}
+.chk{box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.tabs button{font-size:13px}
 </style>
 </head>
 <body>
@@ -120,6 +135,9 @@ const MOB=[
   ['M5','Gato-camelo suave','10 repetições lentas · opcional']
 ];
 const FBL={dificil:'Difícil',mantem:'Mantém',facil:'Fácil'};
+// Link de busca no YouTube (não aponta para um vídeo específico)
+const ytUrl=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n.replace(/\(.*?\)/g,'').replace(/—.*$/,'').trim()+' execução academia');
+const sec=(num,title,time)=>'<div class="sec"><i>'+num+'</i><b>'+esc(title).toUpperCase()+'</b><small>'+time+'</small></div>';
 
 /* ---------- Estado (salvo só neste aparelho) ---------- */
 const KEY='treino-verao-v1';
@@ -245,17 +263,18 @@ function check(id,label,txt){
 }
 function vSessao(){
   const d=D.draft, w=d.w, wk=d.week;
-  let h='<div class="card"><p class="mut small">Semana '+wk+' de 12'+(wk===8?' · descarga: volume −30%':'')+' · '+fmtD(d.date)+'</p><h2>'+WO[w].title+'</h2></div>';
-  h+='<h3>1 · Aquecimento</h3>'+AQ.map(a=>check(a[0],a[1],a[2])).join('');
-  h+='<h3>2 · '+(w==='C'?'Circuito':'Força')+'</h3>';
+  let h='<div class="hero"><h1>'+WO[w].title+'</h1><p>'+fmtD(d.date)+'</p><span class="badge">Semana '+wk+' de 12'+(wk===8?' · descarga (volume −30%)':'')+'</span></div>';
+  h+=sec('1','Aquecimento','6 min')+AQ.map(a=>check(a[0],a[1],a[2])).join('');
+  h+=sec('2',(w==='C'?'Circuito metabólico':'Força'),'~27 min');
   d.order.forEach((id,i)=>{
     const ex=EX[id], sets=setsFor(id,wk), rest=restFor(id,wk), p=D.prog[id]||{};
     const reps=p.reps||ex.reps;
     const rtxt=typeof ex.reps==='number'?reps+' reps':ex.reps;
     const meta=ex.circ?(sets+' voltas · '+rtxt+' · descanso '+rest+' s'):(sets+' × '+rtxt+' · descanso '+rest+' s');
-    h+='<div class="ex"><div class="row"><b>'+(i+1)+'. '+esc(ex.n)+'</b><span><button class="mini" data-a="up" data-i="'+i+'">↑</button><button class="mini" data-a="down" data-i="'+i+'">↓</button></span></div>'
-      +'<div class="mut small">'+meta+'</div>'
-      +(ex.txt?'<p class="note">'+esc(ex.txt)+'</p>':'');
+    h+='<div class="ex"><div class="row"><div class="title"><span class="num">'+(i+1)+'</span><b>'+esc(ex.n)+'</b></div><span><button class="mini" data-a="up" data-i="'+i+'">↑</button><button class="mini" data-a="down" data-i="'+i+'">↓</button></span></div>'
+      +'<div class="mut small" style="margin-top:6px">'+meta+'</div>'
+      +(ex.txt?'<p class="note">'+esc(ex.txt)+'</p>':'')
+      +'<a class="yt" target="_blank" rel="noopener" href="'+ytUrl(ex.n)+'"><span>▶</span>Ver execução no YouTube</a>';
     if(ex.t!=='time') h+='<label class="ld">Carga (kg) <input type="number" inputmode="decimal" step="0.5" data-load="'+id+'" value="'+(d.loads[id]||'')+'" placeholder="defina"></label>';
     h+='<div class="sets">'+Array.from({length:sets},(_,k)=>'<button class="set '+((d.sets[id]&&d.sets[id][k])?'on':'')+'" data-set="'+id+'" data-k="'+k+'">'+(k+1)+'</button>').join('')+'</div>';
     if(ex.t!=='time'){
@@ -264,9 +283,9 @@ function vSessao(){
     }
     h+='</div>';
   });
-  h+='<h3>3 · Core lombar (McGill)</h3><p class="mut small">Séries descendentes, sustentando 8 s por repetição. Nunca até a falha. Sem flexão de tronco sob carga.</p>';
+  h+=sec('3','Core lombar (McGill)','8 min')+'<p class="mut small">Séries descendentes, sustentando 8 s por repetição. Nunca até a falha. Sem flexão de tronco sob carga.</p>';
   h+=coreList(w,wk).map(id=>check(id,CORE[id].n,CORE[id].txt(wk))).join('');
-  h+='<h3>4 · Mobilidade</h3>'+MOB.map(m=>check(m[0],m[1],m[2])).join('');
+  h+=sec('4','Mobilidade','4 min')+MOB.map(m=>check(m[0],m[1],m[2])).join('');
   h+='<div class="row2"><button class="big" data-a="finish">Finalizar sessão</button><button class="danger" data-a="discard">Descartar</button></div>';
   return h;
 }
